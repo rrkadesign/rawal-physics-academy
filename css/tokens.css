@@ -1,0 +1,75 @@
+:root {
+  /* Hallmark shared scale */
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.25rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.3rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1240px; --gutter: 32px; --gap-columns: 32px; --section-gap-s: 96px; --section-gap: 120px; --section-gap-l: 144px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Royal palette: porcelain paper, midnight navy ink, antique gold */
+  --color-paper: oklch(0.975 0.006 255);          /* porcelain */
+  --color-paper-2: oklch(0.948 0.013 255);        /* tinted well */
+  --color-paper-3: oklch(0.992 0.003 255);        /* card face */
+  --color-ink: oklch(0.22 0.045 265);             /* midnight ink */
+  --color-ink-2: oklch(0.33 0.045 265);
+  --color-muted: oklch(0.46 0.03 265);
+  --color-rule: oklch(0.87 0.016 260);
+  --color-accent: oklch(0.75 0.11 82);            /* antique gold */
+  --color-accent-soft: oklch(0.87 0.08 86);
+  --color-accent-deep: oklch(0.49 0.095 72);      /* gold for text on porcelain */
+  --color-accent-ink: oklch(0.19 0.055 265);      /* navy text on gold */
+  --color-focus: oklch(0.47 0.16 262);            /* royal blue ring on light */
+
+  --color-navy-950: oklch(0.155 0.045 265);
+  --color-navy-900: oklch(0.19 0.055 265);
+  --color-navy-800: oklch(0.235 0.07 265);
+  --color-navy-700: oklch(0.3 0.09 265);
+  --color-royal: oklch(0.45 0.15 263);
+  --color-on-dark: oklch(0.955 0.012 255);
+  --color-on-dark-muted: oklch(0.8 0.03 260);
+  --color-alert: oklch(0.5 0.19 27);
+  --color-on-alert: oklch(0.985 0.005 27);
+  --color-whatsapp: oklch(0.52 0.14 152);
+  --color-on-whatsapp: oklch(0.99 0.01 152);
+  --color-youtube: oklch(0.58 0.23 28);
+  --color-instagram: oklch(0.6 0.2 355);
+
+  /* Handwritten testimonial paper */
+  --color-letter: oklch(0.985 0.012 95);
+  --color-letter-line: oklch(0.82 0.04 255);
+  --color-letter-margin: oklch(0.72 0.1 20);
+  --color-letter-ink: oklch(0.32 0.11 262);
+
+  /* PDF cover accents (match the PDFs themselves) */
+  --color-thermo-frame: oklch(0.93 0.19 105);
+  --color-test-red: oklch(0.52 0.2 27);
+
+  /* Faces */
+  --font-display: "Marcellus", ui-serif, Georgia, serif;
+  --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Kalam", "Segoe Print", cursive;   /* one role: handwritten testimonials */
+  --display-weight: 400;
+
+  /* Surfaces and depth: light from above, shadows carry offset and blur in navy */
+  --radius-card: 14px; --radius-lg: 22px; --radius-control: 10px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: 0 1px 0 var(--color-paper-3) inset, 0 1px 2px color-mix(in oklab, var(--color-navy-900) 10%, transparent), 0 14px 30px -18px color-mix(in oklab, var(--color-navy-900) 45%, transparent);
+  --shadow-lift: 0 2px 4px color-mix(in oklab, var(--color-navy-900) 10%, transparent), 0 26px 50px -24px color-mix(in oklab, var(--color-navy-900) 55%, transparent);
+  --shadow-deep: 0 30px 60px -28px color-mix(in oklab, var(--color-navy-950) 85%, transparent), 0 8px 16px -8px color-mix(in oklab, var(--color-navy-950) 50%, transparent);
+  --shadow-gold-button: 0 10px 22px -12px color-mix(in oklab, var(--color-accent-deep) 90%, transparent), inset 0 1px 0 color-mix(in oklab, var(--color-paper-3) 60%, transparent);
+  --tracking-display: 0;
+
+  /* Aliases kept for the quiz page and older rules */
+  --ink: var(--color-navy-900); --ink-2: var(--color-navy-800); --ink-3: var(--color-navy-700);
+  --blue: var(--color-royal); --blue-2: var(--color-royal); --sky: var(--color-accent); --sky-2: var(--color-accent-soft);
+  --paper: var(--color-paper); --tint: var(--color-paper-2); --white: var(--color-paper-3);
+  --text: var(--color-ink); --muted: var(--color-muted); --line: var(--color-rule);
+  --accent: var(--color-accent); --accent-dark: var(--color-royal); --teal: var(--color-accent);
+  --on-dark: var(--color-on-dark); --on-dark-muted: var(--color-on-dark-muted); --on-accent: var(--color-accent-ink); --alert: var(--color-alert);
+  --font-head: var(--font-display); --font-mono: var(--font-body); --font-hand: var(--font-outlier);
+  --radius: var(--radius-card); --shadow: var(--shadow-card);
+  --header-h: 76px; --bar-h: 44px;
+}

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" style="--bar-h: 0px">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.google.com https://maps.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Projectile Motion Mock Test (Online) | Rawal Physics Academy</title>
+  <meta name="description" content="Free online Projectile Motion mock test by Rawal Physics Academy, Kurukshetra. 30 MCQs, 30 minutes, NEET/JEE marking, instant score with worked solutions." />
+  <meta name="theme-color" content="#0c1b33" />
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="assets/logo-64.png" sizes="64x64" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/quiz.css" />
+</head>
+<body class="quiz-page" data-test="projectile" data-wa="919034375324">
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand" aria-label="Rawal Physics Academy home">
+        <img class="brand-mark" src="assets/logo-192.png" alt="" width="48" height="48" />
+        <span class="brand-text">
+          <strong>Rawal Physics Academy</strong>
+          <small>Online mock test</small>
+        </span>
+      </a>
+      <a href="index.html#notes" class="btn btn-sm btn-ghost back-link">Back<span class="hide-sm">&nbsp;to website</span></a>
+    </div>
+  </header>
+
+  <main class="quiz-main">
+    <!-- ========== INTRO ========== -->
+    <section class="container q-view" id="v-intro" hidden>
+      <div class="intro-card">
+        <span class="pill">Free online test</span>
+        <h1 id="t-title">Projectile Motion</h1>
+        <p class="muted" id="t-sub"></p>
+        <ul class="intro-facts">
+          <li><strong id="t-count">30</strong><span>questions</span></li>
+          <li><strong id="t-mins">30</strong><span>minutes</span></li>
+          <li><strong>+4 / −1</strong><span>marking</span></li>
+        </ul>
+        <ul class="intro-rules">
+          <li>One correct option per question. Unattempted questions score 0.</li>
+          <li>Take g = 10 m/s² unless the question says otherwise.</li>
+          <li>Use <b>Mark for review</b> to come back to a question. The palette shows your progress.</li>
+          <li>The test submits itself when the timer reaches zero. You'll see your score with worked solutions.</li>
+          <li>Your progress is saved on this device, so you can continue if the page reloads.</li>
+        </ul>
+        <div class="intro-actions">
+          <button class="btn btn-accent btn-lg" id="btn-start" type="button">Start test</button>
+          <a class="btn btn-outline btn-lg" id="btn-pdf" href="#" download>Download PDF instead</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TEST ========== -->
+    <section class="container q-view" id="v-test" hidden>
+      <div class="test-bar">
+        <span class="test-name" id="bar-title">Projectile Motion</span>
+        <span class="timer" id="timer" role="timer" aria-live="off">30:00</span>
+        <button class="btn btn-sm btn-accent" id="btn-submit" type="button">Submit test</button>
+      </div>
+
+      <div class="test-grid">
+        <article class="q-card" id="q-card" aria-live="polite">
+          <div class="q-head">
+            <span class="q-num" id="q-num">Question 1 of 30</span>
+            <span class="q-mark-flag" id="q-flag" hidden>Marked for review</span>
+          </div>
+          <p class="q-text" id="q-text"></p>
+          <div class="q-options" id="q-options" role="radiogroup" aria-labelledby="q-text"></div>
+          <div class="q-actions">
+            <button class="btn btn-sm btn-outline" id="btn-prev" type="button">Previous</button>
+            <button class="btn btn-sm btn-plain" id="btn-clear" type="button">Clear</button>
+            <button class="btn btn-sm btn-plain" id="btn-mark" type="button">Mark for review</button>
+            <button class="btn btn-sm btn-dark" id="btn-next" type="button">Save &amp; next</button>
+          </div>
+          <p class="q-keys muted">Tip: press 1 to 4 to choose an answer, and the arrow keys to move.</p>
+        </article>
+
+        <aside class="palette-wrap">
+          <details class="palette-box" open id="palette-box">
+            <summary>Question palette <span class="pal-count" id="pal-count"></span></summary>
+            <div class="palette" id="palette"></div>
+            <ul class="legend">
+              <li><i class="lg-ans"></i>Answered</li>
+              <li><i class="lg-mark"></i>Marked</li>
+              <li><i class="lg-none"></i>Not answered</li>
+            </ul>
+          </details>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========== RESULT ========== -->
+    <section class="container q-view" id="v-result" hidden>
+      <div class="result-card">
+        <div class="score-ring" id="score-ring" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="ring-bg" /><circle cx="60" cy="60" r="52" class="ring-fg" id="ring-fg" /></svg>
+          <div class="ring-text"><strong id="r-score">0</strong><span id="r-max">/ 120</span></div>
+        </div>
+        <div class="result-main">
+          <span class="pill" id="r-badge">Result</span>
+          <h1 id="r-headline">Well done!</h1>
+          <p class="muted" id="r-msg"></p>
+          <ul class="r-stats">
+            <li class="ok"><strong id="r-correct">0</strong><span>Correct</span></li>
+            <li class="bad"><strong id="r-wrong">0</strong><span>Wrong</span></li>
+            <li><strong id="r-skip">0</strong><span>Unattempted</span></li>
+            <li><strong id="r-acc">0%</strong><span>Accuracy</span></li>
+            <li><strong id="r-time">0:00</strong><span>Time taken</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="share-card">
+        <div>
+          <h3>Send your score to Er. Ravinder Rawal</h3>
+          <p class="muted">Get personal advice on what to revise next, or ask about joining a batch.</p>
+        </div>
+        <form class="share-form" id="share-form">
+          <label class="sr-only" for="share-name">Your name</label>
+          <input id="share-name" type="text" placeholder="Your name (optional)" autocomplete="name" />
+          <button class="btn btn-accent" type="submit">Send on WhatsApp</button>
+        </form>
+      </div>
+
+      <div class="review">
+        <div class="review-head">
+          <h2>Review answers</h2>
+          <div class="seg-filter" role="tablist" aria-label="Filter questions">
+            <button class="f-btn active" data-f="all" type="button">All</button>
+            <button class="f-btn" data-f="wrong" type="button">Wrong</button>
+            <button class="f-btn" data-f="skip" type="button">Unattempted</button>
+            <button class="f-btn" data-f="correct" type="button">Correct</button>
+          </div>
+        </div>
+        <ol class="review-list" id="review-list"></ol>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-dark btn-lg" id="btn-retake" type="button">Retake test</button>
+        <a class="btn btn-outline btn-lg" id="btn-pdf2" href="#" download>Download PDF</a>
+        <a class="btn btn-plain btn-lg" href="index.html#notes">More free material</a>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="confirm" id="confirm" aria-labelledby="c-title">
+    <h3 id="c-title">Submit the test?</h3>
+    <ul class="c-stats">
+      <li><strong id="c-ans">0</strong> answered</li>
+      <li><strong id="c-skip">0</strong> not answered</li>
+      <li><strong id="c-mark">0</strong> marked for review</li>
+    </ul>
+    <p class="muted">You can't change your answers after submitting.</p>
+    <div class="c-actions">
+      <button class="btn btn-outline" id="c-cancel" type="button">Keep going</button>
+      <button class="btn btn-accent" id="c-ok" type="button">Submit</button>
+    </div>
+  </dialog>
+
+  <footer class="site-footer quiz-footer">
+    <div class="container">© <span id="year"></span> Rawal Physics Academy, Kurukshetra. <a href="tel:+919034375324">+91 90343 75324</a></div>
+  </footer>
+
+  <script src="assets/quiz/projectile-data.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>
