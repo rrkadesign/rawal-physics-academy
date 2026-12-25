@@ -117,7 +117,16 @@
   /* ---- timings box ---- */
   const toBox = t => (t ? new Date(new Date(t).getTime() + 19800000).toISOString().slice(0, 16) : "");   // always Indian time
   const fromBox = v => (v ? v + ":00+05:30" : null);
+  /* bring a test's own box into view, with "Try it yourself" selected */
+  function goTo(id) {
+    const box = document.getElementById("test-" + id);
+    if (!box) return;
+    box.scrollIntoView({ block: "start" });
+    box.querySelector("a[href*=preview]").focus({ preventScroll: true });
+  }
+  let timed = null;
   function timings(t) {
+    timed = t.id;
     $("sch-title").textContent = "Timings: " + t.title;
     $("sch-who").replaceChildren(...data.series.map(s => el("option", { value: s.id, textContent: `${s.name} (${s.members.length} students)` })),
       ...[11, 12].map(c => el("option", { value: String(c), textContent: "Everyone in class " + c })));
@@ -134,13 +143,13 @@
       $("sch-save").disabled = true;
       try {
         await rpc("teacher_schedule_test", { p_test: t.id, p_series: cls ? null : who, p_class: cls ? Number(who) : null, p_opens: opens, p_closes: closes, p_after_close: $("sch-later").checked });
-        $("schedule").close(); await load();
+        $("schedule").close(); await load(); goTo(t.id);
       } catch (x) { if (!needLogin(x)) $("sch-error").textContent = x.message; }
       $("sch-save").disabled = false;
     };
     $("schedule").showModal();
   }
-  $("sch-cancel").addEventListener("click", () => $("schedule").close());
+  $("sch-cancel").addEventListener("click", () => { $("schedule").close(); goTo(timed); });
 
   function resultBlock(t, d) {
     const rows = ranked(t, d), withSubjects = rows.find(x => x.rank && x.a.sections && x.a.sections.length > 1);
@@ -165,7 +174,7 @@
       : el("p", { className: "muted", textContent: "No students are chosen for this test yet." });
     const box = el("details", { open: openTests.has(t.id) || (!openTests.size && taken > 0) }, el("summary", { textContent: `Marks: ${taken} of ${rows.length} students have taken it` }), table);
     box.addEventListener("toggle", () => { if (box.open) openTests.add(t.id); else openTests.delete(t.id); });
-    return el("section", { className: "p-panel" },
+    return el("section", { className: "p-panel", id: "test-" + t.id },
       el("div", { className: "p-panel-head" },
         el("div", {}, el("h3", { textContent: t.title }), el("p", { className: "muted", textContent: `For ${group(t, d)}. ${t.questions} questions, ${t.minutes} minutes, ${t.max} marks.` }),
           el("p", { className: "muted", textContent: timing(t) + "Solutions open " + (t.solutions_after_close ? "after the test closes." : "right after submitting.") + (t.solution_pages ? ` Booklet: ${t.solution_pages} pages.` : "") })),
@@ -235,7 +244,7 @@
         }
       }
       await load();
-      say(`${p.title} is loaded: ${p.questions.length} questions and ${sheets.length} solution pages. Students can't see it yet.`);
+      say(`${p.title} is loaded: ${p.questions.length} questions and ${sheets.length} solution pages. Students can't see it yet. Its box is above, under Tests and marks.`);
       const t = data.tests.find(x => x.id === id), s = data.series.find(x => x.name.toLowerCase().startsWith((p.series || "-").toLowerCase()));
       timings({ ...t, series_guess: s && s.id });
     } catch (x) { if (!needLogin(x)) { say(""); $("file-error").textContent = x.message; } }

@@ -117,3 +117,5 @@
 }
 .back-link { gap: 0; }
 .quiz-page a[href^="tel:"] { white-space: nowrap; }
+
+@media (max-width: 400px) { .brand-text strong { font-size: 1rem; } }
