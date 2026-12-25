@@ -62,7 +62,8 @@
       <section class="p-panel p-new" id="new-box" hidden>
         <div class="p-panel-head">
           <div><h2>New passwords</h2><p>Send each one to the student now. For safety, they are shown only this once.</p></div>
-          <button class="btn btn-sm btn-outline" id="new-close" type="button">I've sent them</button>
+          <div class="p-tools"><button class="btn btn-sm btn-outline" id="new-copy" type="button" hidden>Copy all</button>
+          <button class="btn btn-sm btn-outline" id="new-close" type="button">I've sent them</button></div>
         </div>
         <ul class="p-list" id="new-logins"></ul>
       </section>
@@ -74,8 +75,32 @@
         <ul class="p-list" id="pending"></ul>
       </section>
 
-      <h2>Test results</h2>
+      <h2>Tests and marks</h2>
       <div id="results" class="p-stack"></div>
+      <section class="p-panel">
+        <div class="p-form p-file">
+          <label for="file-pick">Load a new test</label>
+          <p class="muted" id="file-help">Choose the test file made for this website. It stays hidden until you press Show to students.</p>
+          <input id="file-pick" type="file" accept=".json,application/json" aria-describedby="file-help" />
+          <p id="file-state" class="p-note" role="status"></p>
+          <p class="p-error" id="file-error" role="alert"></p>
+        </div>
+      </section>
+
+      <h2>Test series</h2>
+      <section class="p-panel">
+        <p class="muted">Only the students you choose here can see the tests of that series.</p>
+        <ul class="p-list" id="series"></ul>
+        <details>
+          <summary>Add another series</summary>
+          <form id="series-form" method="post" class="p-form p-short">
+            <label for="series-name">Name of the series</label>
+            <input id="series-name" type="text" maxlength="60" autocomplete="off" required />
+            <p class="p-error" id="series-error" role="alert"></p>
+            <button class="btn btn-accent" type="submit">Add series</button>
+          </form>
+        </details>
+      </section>
 
       <h2>Students</h2>
       <section class="p-panel" id="students-box" hidden>
@@ -97,6 +122,21 @@
         </form>
       </details>
 
+      <details class="p-panel">
+        <summary>Add many students at once</summary>
+        <form id="many-form" method="post" class="p-form">
+          <label for="many-names">Names, one in each line</label>
+          <textarea id="many-names" rows="8" autocomplete="off" spellcheck="false" required></textarea>
+          <div class="p-row">
+            <div><label for="many-class">Class</label><select id="many-class"><option value="11">11</option><option value="12">12</option></select></div>
+            <div><label for="many-series">Also add to series</label><select id="many-series"></select></div>
+            <button class="btn btn-accent" id="many-btn" type="submit">Create logins</button>
+          </div>
+          <p id="many-state" class="p-note" role="status"></p>
+          <p class="p-error" id="many-error" role="alert"></p>
+        </form>
+      </details>
+
       <h2>Homepage visitors</h2>
       <section class="p-panel">
         <p class="p-vis"><strong id="vis-today">0</strong> today <strong id="vis-total">0</strong> in total</p>
@@ -112,6 +152,42 @@
       <div class="c-actions">
         <button class="btn btn-outline" value="no">Cancel</button>
         <button class="btn btn-accent" id="ask-ok" value="yes"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="confirm p-dialog" id="schedule" aria-labelledby="sch-title">
+    <form id="sch-form" method="post" class="p-form">
+      <h3 id="sch-title"></h3>
+      <label for="sch-who">Who takes this test</label>
+      <select id="sch-who" required></select>
+      <label for="sch-open">Opens (Indian time)</label>
+      <input id="sch-open" type="datetime-local" />
+      <label for="sch-close">Closes (Indian time)</label>
+      <input id="sch-close" type="datetime-local" aria-describedby="sch-help" />
+      <p class="muted" id="sch-help">Leave both empty if there is no fixed time. The test stops for everyone at the closing time.</p>
+      <fieldset>
+        <legend>When do the solutions open?</legend>
+        <label class="p-check"><input type="radio" name="sol" id="sch-later" /> After the test closes for everyone</label>
+        <label class="p-check"><input type="radio" name="sol" id="sch-now" /> As soon as a student submits</label>
+      </fieldset>
+      <p class="p-error" id="sch-error" role="alert"></p>
+      <div class="c-actions">
+        <button class="btn btn-outline" id="sch-cancel" type="button">Cancel</button>
+        <button class="btn btn-accent" id="sch-save" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="confirm p-dialog" id="members" aria-labelledby="mem-title">
+    <form id="mem-form" method="post" class="p-form">
+      <h3 id="mem-title"></h3>
+      <button class="btn btn-sm btn-outline" id="mem-all" type="button">Select all or none</button>
+      <ul class="p-pick" id="mem-list"></ul>
+      <p class="p-error" id="mem-error" role="alert"></p>
+      <div class="c-actions">
+        <button class="btn btn-outline" id="mem-cancel" type="button">Cancel</button>
+        <button class="btn btn-accent" id="mem-save" type="submit">Save</button>
       </div>
     </form>
   </dialog>

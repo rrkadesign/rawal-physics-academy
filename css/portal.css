@@ -8,13 +8,13 @@
 .p-error:empty { display: none; }
 .quiz-page code { font: 600 1em var(--font-body); font-variant-numeric: lining-nums; color: var(--color-ink); background: var(--color-paper-2); padding: 0.1em 0.45em; border-radius: 6px; user-select: all; white-space: nowrap; }
 
-.p-form { display: grid; gap: var(--space-xs); margin-top: var(--space-lg); }
+.p-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); margin-top: var(--space-lg); }
 .p-form label { font-weight: 600; color: var(--color-ink); }
-.p-form input:not([type="checkbox"]), .p-form select {
+.p-form input:not([type="checkbox"], [type="radio"], [type="file"]), .p-form select, .p-form textarea {
   width: 100%; min-height: 48px; padding: 0 var(--space-sm); margin-bottom: var(--space-xs); font: 400 1rem var(--font-body);
   color: var(--color-ink); background: var(--color-paper-3); border: 1px solid var(--color-muted); border-radius: var(--radius-control);
 }
-.p-form input:focus-visible, .p-form select:focus-visible, .p-scroll:focus-visible, .p-panel summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.p-form input:focus-visible, .p-form select:focus-visible, .p-form textarea:focus-visible, .p-scroll:focus-visible, .p-panel summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .p-form .p-check { display: flex; align-items: center; gap: var(--space-xs); min-height: 32px; font-weight: 400; }
 .p-check input { width: 18px; height: 18px; accent-color: var(--color-royal); }
 .p-form .btn { margin-top: var(--space-xs); }
@@ -45,7 +45,7 @@
 .p-list { list-style: none; margin: 0; padding: 0; }
 .p-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) 0; border-top: 1px solid var(--color-rule); }
 .p-list p { margin: var(--space-2xs) 0 0; }
-.p-scroll { overflow-x: auto; }
+.p-scroll { position: relative; overflow-x: auto; }
 .p-panel table { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
 .p-panel th, .p-panel td { text-align: left; padding: var(--space-xs) var(--space-md) var(--space-xs) 0; border-top: 1px solid var(--color-rule); white-space: nowrap; }
 .p-panel thead th { border-top: 0; font-weight: 600; font-size: var(--text-sm); color: var(--color-muted); }
@@ -55,6 +55,55 @@
 .p-row { grid-template-columns: 2fr 2fr 1fr auto; gap: var(--space-md); align-items: end; }
 .p-row .p-error { grid-column: 1 / -1; }
 .p-row .btn { margin-bottom: var(--space-xs); }
+
+/* teacher: tests, series and dialogs */
+.p-form textarea { padding: var(--space-sm); line-height: 1.6; resize: vertical; }
+.p-form p { margin: 0; }
+.p-file, .p-short { margin-top: 0; max-width: 520px; }
+.p-file .p-note, .p-form .p-note { color: var(--color-ink); }
+.p-note:empty { display: none; }
+.p-tools { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-md); }
+.p-panel-head .p-tools { margin-bottom: 0; }
+.p-panel .p-state { flex: none; font-weight: 600; color: var(--color-muted); }
+.p-panel .p-state.on { color: var(--color-royal); }
+.p-dialog { max-height: 90dvh; overflow-y: auto; width: min(480px, 92vw); }
+.p-dialog .p-form { margin-top: 0; }
+.p-dialog fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+.p-dialog legend { font-weight: 600; color: var(--color-ink); padding: 0; margin-bottom: var(--space-2xs); }
+.p-pick { list-style: none; margin: 0; padding: 0; }
+.p-pick .p-check { min-height: 40px; }
+
+.result-card:has(> [hidden]) { grid-template-columns: minmax(0, 1fr); }
+
+@media (hover: none) { .q-keys { display: none; } }
+
+/* long papers: subjects, diagrams, tables and number answers */
+.sec-tabs { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-md); }
+.sec-tabs:empty { display: none; }
+.sec-btn { min-height: 44px; padding: 0 var(--space-md); font: 600 var(--text-sm) var(--font-body); font-variant-numeric: lining-nums; color: var(--color-ink); background: var(--color-paper-3); border: 1px solid var(--color-muted); border-radius: var(--radius-control); cursor: pointer; }
+.sec-btn[aria-current] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper-3); }
+.sec-btn:focus-visible, .pal:focus-visible, .f-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.q-line { display: block; margin-top: 0.6em; }
+.q-text img, .opt img, .rv img { display: block; max-width: 100%; height: auto; background: var(--color-paper-3); }
+.q-table { width: 100%; margin-top: 0.6em; border-collapse: collapse; font-weight: 400; }
+.q-table td { padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--color-rule); vertical-align: top; }
+.q-text .fr, .opt .fr { margin-block: 0.15em; }
+@media (min-width: 901px) { .palette { max-height: max(240px, calc(100dvh - var(--header-h) - 270px)); overflow-y: auto; padding: 4px; margin-inline: -4px; scrollbar-width: thin; } }
+.num-row { display: grid; gap: var(--space-xs); }
+.num-row label { font-weight: 600; color: var(--color-ink); }
+.num-row div { display: flex; gap: var(--space-xs); }
+.num-row input { width: min(240px, 100%); min-width: 0; min-height: 52px; padding: 0 var(--space-md); font: 600 var(--text-xl) var(--font-body); font-variant-numeric: lining-nums; color: var(--color-ink); background: var(--color-paper-3); border: 2px solid var(--color-muted); border-radius: var(--radius-control); }
+.num-row input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.num-note { margin: 0; color: var(--color-error); font-weight: 600; }
+.num-note:empty { display: none; }
+.rv-num { margin: 0 0 var(--space-xs); }
+.r-rank { margin: var(--space-xs) 0 0; font-weight: 700; font-size: var(--text-lg); color: var(--color-ink); }
+.r-locked:not([hidden]) { font-weight: 600; color: var(--color-ink); }
+.p-trial { font-weight: 600; color: var(--color-ink); }
+.sol-pages { display: grid; gap: var(--space-md); margin-top: var(--space-md); }
+.sol-page { width: 100%; max-width: 900px; margin-inline: auto; aspect-ratio: 210 / 297; background: var(--color-paper-3); border: 1px solid var(--color-rule); }
+.no-copy { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@media print { .no-copy { display: none !important; } }
 
 @media (max-width: 700px) {
   .p-test { flex-wrap: wrap; gap: var(--space-md); padding: var(--space-md); }

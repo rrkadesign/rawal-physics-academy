@@ -71,8 +71,9 @@ window.RPA = (function () {
     return n;
   }
   const when = t => new Date(t).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
-  const mins = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  const mins = s => (s >= 3600 ? Math.floor(s / 3600) + ":" + String(Math.floor(s / 60) % 60).padStart(2, "0") : Math.floor(s / 60)) + ":" + String(s % 60).padStart(2, "0");
+  const minus = n => String(n).replace("-", "\u2212");
   const needLogin = e => { if (e.status === 401 || e.code === "28000") { forget(); location.replace("students.html"); return true; } return false; };
 
-  return { login, logout, rpc, manage, signedIn: () => !!read(), forget, $, el, when, mins, needLogin };
+  return { login, logout, rpc, manage, signedIn: () => !!read(), forget, $, el, when, mins, minus, needLogin };
 })();

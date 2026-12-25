@@ -49,14 +49,18 @@
           <li><strong id="t-marking"></strong><span>marking</span></li>
         </ul>
         <ul class="intro-rules">
-          <li><b>You can take this test only once.</b> The clock starts when you press Start and does not stop, even if you close the page.</li>
+          <li id="rule-once"><b>You can take this test only once.</b> The clock starts when you press Start and does not stop, even if you close the page.</li>
+          <li id="rule-close" hidden></li>
           <li>One correct option per question. Unattempted questions score 0.</li>
+          <li id="rule-number" hidden>Some questions have no options. Type the number, using digits only.</li>
           <li>Use <b>Mark for review</b> to come back to a question. The palette shows your progress.</li>
           <li>Your answers are saved as you go. If the page closes, log in again and press Continue test.</li>
-          <li>The test submits itself when the time is over. You'll then see your score and the solutions.</li>
+          <li>The test submits itself when the time is over. You'll then see your score. The solutions open right away, or after the test closes for everyone.</li>
         </ul>
+        <p class="p-trial" id="trial-note" hidden>This is your trial. It is not saved in the results, and you can repeat it.</p>
         <div class="intro-actions">
           <button class="btn btn-accent btn-lg" id="btn-start" type="button">Start test</button>
+          <button class="btn btn-outline btn-lg" id="btn-answers" type="button" hidden>Only read questions and answers</button>
           <a class="btn btn-outline btn-lg" href="students.html">Not now</a>
         </div>
         <p class="p-error" id="start-error" role="alert"></p>
@@ -72,13 +76,14 @@
         <button class="btn btn-sm btn-accent" id="btn-submit" type="button">Submit test</button>
       </div>
 
+      <div class="sec-tabs" id="sections" role="group" aria-label="Subjects"></div>
       <div class="test-grid">
         <article class="q-card" id="q-card" aria-live="polite">
           <div class="q-head">
             <span class="q-num" id="q-num">Question 1 of 30</span>
             <span class="q-mark-flag" id="q-flag" hidden>Marked for review</span>
           </div>
-          <p class="q-text" id="q-text"></p>
+          <div class="q-text" id="q-text"></div>
           <div class="q-options" id="q-options" role="radiogroup" aria-labelledby="q-text"></div>
           <div class="q-actions">
             <button class="btn btn-sm btn-outline" id="btn-prev" type="button">Previous</button>
@@ -114,7 +119,8 @@
           <span class="pill" id="r-badge">Result</span>
           <h1 id="r-headline">Well done!</h1>
           <p class="muted" id="r-msg"></p>
-          <ul class="r-stats">
+          <p class="r-rank" id="r-rank" hidden></p>
+          <ul class="r-stats" id="r-stats">
             <li class="ok"><strong id="r-correct">0</strong><span>Correct</span></li>
             <li class="bad"><strong id="r-wrong">0</strong><span>Wrong</span></li>
             <li><strong id="r-skip">0</strong><span>Unattempted</span></li>
@@ -124,7 +130,21 @@
         </div>
       </div>
 
-      <div class="review">
+      <div class="p-panel p-scroll" id="r-table" hidden>
+        <table>
+          <thead><tr><th scope="col">Subject</th><th scope="col">Correct</th><th scope="col">Wrong</th><th scope="col">Left</th><th scope="col">Marks</th></tr></thead>
+          <tbody id="r-subjects"></tbody>
+        </table>
+      </div>
+      <p class="p-panel r-locked" id="r-locked" hidden></p>
+
+      <details class="p-panel no-copy" id="r-pages" hidden>
+        <summary>Open the solutions booklet</summary>
+        <p class="muted">For reading here only. Your name is printed on every page, so please don't share it.</p>
+        <div class="sol-pages" id="sol-pages"></div>
+      </details>
+
+      <div class="review no-copy" id="r-review">
         <div class="review-head">
           <h2>Review answers</h2>
           <div class="seg-filter" role="tablist" aria-label="Filter questions">
@@ -134,6 +154,7 @@
             <button class="f-btn" data-f="correct" type="button">Correct</button>
           </div>
         </div>
+        <div class="sec-tabs" id="r-sections" role="group" aria-label="Subjects"></div>
         <ol class="review-list" id="review-list"></ol>
       </div>
 
