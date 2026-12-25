@@ -560,3 +560,23 @@ document.querySelectorAll(".yt[data-yt]").forEach(btn => btn.addEventListener("c
     new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { start(); o.disconnect(); } }, { threshold: .35 }).observe(stage);
   } else start();
 })();
+
+/* ---------- visitor count (homepage only) ----------
+   Counts each browser once a day and stores nothing about the visitor. The
+   database returns the total only after it reaches 500; until then it is private. */
+(function () {
+  const box = document.getElementById("visitors");
+  if (!box || navigator.webdriver || !location.hostname.endsWith("rawalphysics.com")) return;
+  const KEY = "rpa-visit", today = new Date().toDateString();
+  const show = n => { if (n) { document.getElementById("visitor-count").textContent = Number(n).toLocaleString("en-IN"); box.hidden = false; } };
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* storage unavailable */ }
+  if (last && last.day === today) return show(last.total);
+  fetch("https://gacduoafufeebyamnmzv.supabase.co/rest/v1/rpc/count_visit", {
+    method: "POST", body: "{}",
+    headers: { apikey: "sb_publishable_Tx6UXExkX5jamakU1l4_cg_g5LhO460", "Content-Type": "application/json" },
+  }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(total => {
+    try { localStorage.setItem(KEY, JSON.stringify({ day: today, total })); } catch (e) { /* ignore */ }
+    show(total);
+  }).catch(() => { /* the page works the same without the count */ });
+})();

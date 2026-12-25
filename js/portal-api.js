@@ -1,0 +1,78 @@
+/* =========================================================
+   Student login area: talks to the academy's own database (Supabase).
+   The key below is the public one, made to be seen in web pages. It can only
+   call the few functions the database allows, and each checks who is asking.
+   ========================================================= */
+window.RPA = (function () {
+  const local = ["localhost", "127.0.0.1"].includes(location.hostname);   // local testing uses a stand-in server
+  const BASE = local ? location.origin : "https://gacduoafufeebyamnmzv.supabase.co";
+  const KEY = "sb_publishable_Tx6UXExkX5jamakU1l4_cg_g5LhO460";
+  const STORE = "rpa-login";
+
+  const read = () => { try { return JSON.parse(sessionStorage.getItem(STORE)); } catch (e) { return null; } };
+  const keep = s => sessionStorage.setItem(STORE, JSON.stringify({ access: s.access_token, refresh: s.refresh_token, until: Date.now() + s.expires_in * 1000 }));
+  const forget = () => sessionStorage.removeItem(STORE);
+
+  /* offline: true on an error means the request never arrived, so it is safe to try again */
+  async function post(path, body, token) {
+    let res;
+    const headers = { apikey: KEY, "Content-Type": "application/json" };
+    if (token) headers.Authorization = "Bearer " + token;
+    try { res = await fetch(BASE + path, { method: "POST", headers, body: JSON.stringify(body || {}) }); }
+    catch (e) { throw Object.assign(new Error("No internet connection. Please check and try again."), { offline: true }); }
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { /* not JSON */ }
+    if (!res.ok) {
+      const down = res.status >= 500 || res.status === 429;
+      const msg = down && !(data && data.error) ? "The server is busy. Please try again in a minute."
+        : (data && (data.error || data.message || data.msg)) || "Something went wrong. Please try again.";
+      throw Object.assign(new Error(msg), { status: res.status, offline: down, code: data && (data.error_code || data.code) });
+    }
+    return data;
+  }
+
+  let refreshing = null;
+  async function token() {
+    const s = read();
+    if (!s) throw Object.assign(new Error("Please log in."), { status: 401 });
+    if (Date.now() < s.until - 60000) return s.access;
+    refreshing = refreshing || post("/auth/v1/token?grant_type=refresh_token", { refresh_token: s.refresh })
+      .then(keep).finally(() => { refreshing = null; });
+    try { await refreshing; }
+    catch (e) { if (e.offline) throw e; forget(); throw Object.assign(new Error("Please log in again."), { status: 401 }); }
+    return read().access;
+  }
+
+  async function login(username, password) {
+    const name = username.trim().toLowerCase().replace(/\s+/g, "");
+    try { keep(await post("/auth/v1/token?grant_type=password", { email: name + "@students.rawalphysics.com", password: password.trim() })); }
+    catch (e) {
+      if (e.status === 429) throw new Error("Too many tries. Please wait a few minutes.");
+      if (!e.offline) throw new Error("Wrong username or password.");
+      throw e;
+    }
+  }
+  async function logout() {
+    const s = read();
+    forget();
+    if (s) { try { await post("/auth/v1/logout?scope=local", {}, s.access); } catch (e) { /* already forgotten here */ } }
+    location.href = "students.html";
+  }
+
+  const rpc = async (name, args) => post("/rest/v1/rpc/" + name, args, await token());
+  const manage = async body => post("/functions/v1/manage-students", body, body.action === "setup" ? null : await token());
+
+  /* small page helpers */
+  const $ = id => document.getElementById(id);
+  function el(tag, props, ...kids) {
+    const n = Object.assign(document.createElement(tag), props || {});
+    n.append(...kids.filter(k => k !== null && k !== undefined));
+    return n;
+  }
+  const when = t => new Date(t).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+  const mins = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  const needLogin = e => { if (e.status === 401 || e.code === "28000") { forget(); location.replace("students.html"); return true; } return false; };
+
+  return { login, logout, rpc, manage, signedIn: () => !!read(), forget, $, el, when, mins, needLogin };
+})();

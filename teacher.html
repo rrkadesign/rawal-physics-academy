@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" style="--bar-h: 0px">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.google.com https://maps.google.com; connect-src 'self' https://gacduoafufeebyamnmzv.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Teacher Page | Rawal Physics Academy</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0c1b33" />
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="assets/logo-64.png" sizes="64x64" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/quiz.css" />
+  <link rel="stylesheet" href="css/portal.css" />
+</head>
+<body class="quiz-page">
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand" aria-label="Rawal Physics Academy home">
+        <img class="brand-mark" src="assets/logo-192.png" alt="" width="48" height="48" />
+        <span class="brand-text">
+          <strong>Rawal Physics Academy</strong>
+          <small>Teacher page</small>
+        </span>
+      </a>
+      <button class="btn btn-sm btn-ghost back-link" id="btn-logout" type="button">Log out</button>
+    </div>
+  </header>
+
+  <main class="quiz-main">
+    <p class="container p-wait" id="v-wait" role="status"><span id="wait-msg">Loading…</span></p>
+
+    <section class="container" id="v-setup" hidden>
+      <div class="intro-card p-login">
+        <h1>Choose your password</h1>
+        <form id="setup-form" method="post" class="p-form">
+          <p class="muted">Your username is <code>rawalsir</code>. Choose a password of at least 10 characters that you don't use anywhere else.</p>
+          <input type="text" autocomplete="username" value="rawalsir" hidden />
+          <label for="new-pass">New password</label>
+          <input id="new-pass" type="password" autocomplete="new-password" minlength="10" maxlength="72" required />
+          <label for="new-pass2">Type it again</label>
+          <input id="new-pass2" type="password" autocomplete="new-password" minlength="10" maxlength="72" required />
+          <p class="p-error" id="setup-error" role="alert"></p>
+          <button class="btn btn-accent btn-lg" id="setup-btn" type="submit">Save password</button>
+        </form>
+        <div id="setup-done" hidden>
+          <p>Your password is saved. Log in with the username <code>rawalsir</code>.</p>
+          <a class="btn btn-accent btn-lg" href="students.html">Go to login</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container p-home" id="v-teacher" hidden>
+      <h1>Teacher page</h1>
+      <p class="p-error" id="t-error" role="alert"></p>
+
+      <section class="p-panel p-new" id="new-box" hidden>
+        <div class="p-panel-head">
+          <div><h2>New passwords</h2><p>Send each one to the student now. For safety, they are shown only this once.</p></div>
+          <button class="btn btn-sm btn-outline" id="new-close" type="button">I've sent them</button>
+        </div>
+        <ul class="p-list" id="new-logins"></ul>
+      </section>
+
+      <section class="p-panel" id="pending-box" hidden>
+        <div class="p-panel-head" id="pending-all">
+          <div><h2>Waiting for a login</h2><p class="muted">Press Create login to get a username and password for a student.</p></div>
+        </div>
+        <ul class="p-list" id="pending"></ul>
+      </section>
+
+      <h2>Test results</h2>
+      <div id="results" class="p-stack"></div>
+
+      <h2>Students</h2>
+      <section class="p-panel" id="students-box" hidden>
+        <div class="p-scroll" tabindex="0" role="region" aria-label="Students">
+          <table>
+            <thead><tr><th scope="col">Name</th><th scope="col">Class</th><th scope="col">Username</th><th scope="col">Last login</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="students"></tbody>
+          </table>
+        </div>
+      </section>
+      <details class="p-panel">
+        <summary>Add another student</summary>
+        <form id="add-form" method="post" class="p-form p-row">
+          <div><label for="add-name">Name</label><input id="add-name" type="text" maxlength="60" autocomplete="off" required /></div>
+          <div><label for="add-user">Username</label><input id="add-user" type="text" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" required /></div>
+          <div><label for="add-class">Class</label><select id="add-class"><option value="11">11</option><option value="12">12</option></select></div>
+          <button class="btn btn-accent" id="add-btn" type="submit">Create login</button>
+          <p class="p-error" id="add-error" role="alert"></p>
+        </form>
+      </details>
+
+      <h2>Homepage visitors</h2>
+      <section class="p-panel">
+        <p class="p-vis"><strong id="vis-today">0</strong> today <strong id="vis-total">0</strong> in total</p>
+        <p class="muted" id="vis-note"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="confirm" id="ask" aria-labelledby="ask-title">
+    <form method="dialog">
+      <h3 id="ask-title"></h3>
+      <p class="muted" id="ask-text"></p>
+      <div class="c-actions">
+        <button class="btn btn-outline" value="no">Cancel</button>
+        <button class="btn btn-accent" id="ask-ok" value="yes"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer quiz-footer">
+    <div class="container">© <span id="year"></span> Rawal Physics Academy, Kurukshetra. <a href="tel:+919034375324">+91 90343 75324</a></div>
+  </footer>
+
+  <script src="js/portal-api.js"></script>
+  <script src="js/teacher.js"></script>
+</body>
+</html>

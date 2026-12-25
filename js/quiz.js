@@ -1,13 +1,13 @@
 /* =========================================================
    Rawal Physics Academy: online mock test engine
-   Reads window.RPA_TESTS[<body data-test>] (see assets/quiz/*-data.js).
-   Progress is kept in this browser's localStorage so a reload doesn't lose it.
+   Public tests: reads window.RPA_TESTS[<body data-test>] (see assets/quiz/*-data.js)
+   and keeps progress in this browser's localStorage so a reload doesn't lose it.
+   Student-login tests: js/student-test.js calls window.RPAQuiz(test, server). The
+   answers then live in the database and arrive only after the test is submitted.
    ========================================================= */
-(function () {
+window.RPAQuiz = function (T, server) {
   const body = document.body;
   const testId = body.dataset.test;
-  const T = (window.RPA_TESTS || {})[testId];
-  if (!T) return;
 
   const Q = T.questions.map(([q, o, a, s, two]) => ({ q, o, a, s, two }));
   const N = Q.length;
@@ -20,13 +20,18 @@
   /* ---------- state ---------- */
   const fresh = () => ({ phase: "intro", answers: Array(N).fill(null), marked: Array(N).fill(false), cur: 0, start: null, end: null });
   function load() {
+    if (server) return server.state;
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
       if (s && Array.isArray(s.answers) && s.answers.length === N) return s;
     } catch (e) { /* storage unavailable */ }
     return null;
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+  function save() {
+    if (server) { if (S.phase === "test" && !sending) server.save(S.answers); return; }
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+  }
+  let sending = false;
   let S = load() || fresh();
 
   /* ---------- static text ---------- */
@@ -36,7 +41,7 @@
   $("t-count").textContent = N;
   $("t-mins").textContent = T.minutes;
   $("r-max").textContent = "/ " + N * MARK.correct;
-  ["btn-pdf", "btn-pdf2"].forEach(id => { const a = $(id); if (T.pdf) a.href = T.pdf; else a.remove(); });
+  ["btn-pdf", "btn-pdf2"].forEach(id => { const a = $(id); if (!a) return; if (T.pdf) a.href = T.pdf; else a.remove(); });
   const yr = $("year"); if (yr) yr.textContent = new Date().getFullYear();
   // On phones the palette sits above the question, so start it collapsed.
   if (window.matchMedia && window.matchMedia("(max-width: 900px)").matches) $("palette-box").open = false;
@@ -156,9 +161,17 @@
   }
   $("c-cancel").addEventListener("click", () => dlg.close());
   $("c-ok").addEventListener("click", () => { dlg.close(); finish(); });
-  function finish() {
-    if (S.phase !== "test") return;
-    S.end = Math.min(Date.now(), S.start + LIMIT);
+  async function finish() {
+    if (S.phase !== "test" || sending) return;
+    if (server) {
+      sending = true;
+      stopTimer();
+      const res = await server.submit(S.answers);   // keeps retrying until it gets through
+      sending = false;
+      res.questions.forEach((q, i) => { Q[i].a = q.correct; Q[i].s = q.solution; });
+      S.answers = res.questions.map(q => q.picked);
+      S.end = S.start + res.seconds * 1000;
+    } else S.end = Math.min(Date.now(), S.start + LIMIT);
     show("result");
   }
 
@@ -178,7 +191,12 @@
     $("r-skip").textContent = r.u;
     $("r-acc").textContent = (r.c + r.w ? Math.round(100 * r.c / (r.c + r.w)) : 0) + "%";
     $("r-time").textContent = fmt((S.end || Date.now()) - S.start);
-    const tiers = [
+    const tiers = server ? [
+      [0.8, "Excellent!", "Outstanding work. Keep this level up."],
+      [0.6, "Good work!", "A solid score. Go through the questions you missed below to make it excellent."],
+      [0.4, "Keep practising", "You have the basics. Read the solutions below and revise the topics you missed."],
+      [-1, "Revise this chapter", "Read the worked solutions below, revise the chapter, and ask Rawal Sir about your doubts."],
+    ] : [
       [0.8, "Excellent!", "Outstanding command of projectile motion. Keep this level up in full-syllabus mocks."],
       [0.6, "Good work!", "A solid score. Go through the questions you missed below to make it excellent."],
       [0.4, "Keep practising", "You have the basics. Revise the formulas for range, height and time of flight, then retake the test."],
@@ -219,7 +237,7 @@
     renderReview();
   }));
 
-  $("share-form").addEventListener("submit", e => {
+  if (!server) $("share-form").addEventListener("submit", e => {
     e.preventDefault();
     const r = tally(), name = $("share-name").value.trim();
     const msg =
@@ -230,10 +248,17 @@
   });
 
   /* ---------- start / retake ---------- */
-  $("btn-start").addEventListener("click", () => { S = fresh(); S.start = Date.now(); show("test"); });
-  $("btn-retake").addEventListener("click", () => { S = fresh(); S.start = Date.now(); filter = "all"; show("test"); });
+  if (!server) {
+    $("btn-start").addEventListener("click", () => { S = fresh(); S.start = Date.now(); show("test"); });
+    $("btn-retake").addEventListener("click", () => { S = fresh(); S.start = Date.now(); filter = "all"; show("test"); });
+  }
 
   // resume where the student left off
-  if (S.phase === "test" && S.start && Date.now() - S.start >= LIMIT) { S.end = S.start + LIMIT; S.phase = "result"; }
+  if (!server && S.phase === "test" && S.start && Date.now() - S.start >= LIMIT) { S.end = S.start + LIMIT; S.phase = "result"; }
   show(S.phase === "test" && !S.start ? "intro" : S.phase);
+};
+
+(function () {
+  const T = (window.RPA_TESTS || {})[document.body.dataset.test];
+  if (T) window.RPAQuiz(T);
 })();

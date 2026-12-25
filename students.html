@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" style="--bar-h: 0px">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.google.com https://maps.google.com; connect-src 'self' https://gacduoafufeebyamnmzv.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Student Login | Rawal Physics Academy</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0c1b33" />
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="assets/logo-64.png" sizes="64x64" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/quiz.css" />
+  <link rel="stylesheet" href="css/portal.css" />
+</head>
+<body class="quiz-page">
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand" aria-label="Rawal Physics Academy home">
+        <img class="brand-mark" src="assets/logo-192.png" alt="" width="48" height="48" />
+        <span class="brand-text">
+          <strong>Rawal Physics Academy</strong>
+          <small>Student login</small>
+        </span>
+      </a>
+      <a href="index.html" class="btn btn-sm btn-ghost back-link">Back<span class="hide-sm">&nbsp;to website</span></a>
+    </div>
+  </header>
+
+  <main class="quiz-main">
+    <p class="container p-wait" id="v-wait" role="status" hidden>Loading…</p>
+
+    <section class="container" id="v-login" hidden>
+      <div class="intro-card p-login">
+        <h1>Student login</h1>
+        <p class="muted">For students of Rawal Physics Academy. Use the username and password given by Rawal Sir.</p>
+        <form id="login-form" method="post" class="p-form">
+          <label for="username">Username</label>
+          <input id="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required />
+          <label class="p-check"><input id="show-pass" type="checkbox" /> Show password</label>
+          <p class="p-error" id="login-error" role="alert"></p>
+          <button class="btn btn-accent btn-lg" id="login-btn" type="submit">Log in</button>
+        </form>
+        <p class="muted p-help">Forgot your password? Ask Rawal Sir for a new one: <a href="tel:+919034375324">+91 90343 75324</a></p>
+      </div>
+    </section>
+
+    <section class="container p-home" id="v-home" hidden>
+      <div class="p-top">
+        <div>
+          <h1 id="me-name">Hello</h1>
+          <p class="muted" id="me-class"></p>
+        </div>
+        <button class="btn btn-sm btn-outline" id="btn-logout" type="button">Log out</button>
+      </div>
+      <ul class="p-tests" id="tests"></ul>
+      <p class="p-panel muted" id="no-tests" hidden>No tests for your class yet. Rawal Sir will add them here.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer quiz-footer">
+    <div class="container">© <span id="year"></span> Rawal Physics Academy, Kurukshetra. <a href="tel:+919034375324">+91 90343 75324</a></div>
+  </footer>
+
+  <script src="js/portal-api.js"></script>
+  <script src="js/students.js"></script>
+</body>
+</html>

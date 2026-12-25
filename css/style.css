@@ -509,11 +509,11 @@ blockquote cite { display: block; margin-top: var(--space-xs); font: normal 400 
 .js .reveal.in { opacity: 1; transform: none; }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1180px) {
+@media (max-width: 1270px) {
   .site-nav a:not(.btn) { padding: var(--space-xs) var(--space-xs); font-size: .9rem; }
   .brand-text small { display: none; }
 }
-@media (max-width: 1060px) {
+@media (max-width: 1180px) {
   /* without the script the links stay reachable as a scrolling row */
   .site-nav { overflow-x: auto; min-width: 0; }
   .js .nav-toggle { display: block; }
