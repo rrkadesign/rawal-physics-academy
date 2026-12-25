@@ -184,8 +184,9 @@ p { margin: 0 0 var(--space-md); }
 }
 .stats li { text-align: center; padding: var(--space-2xs) var(--space-md); border-right: 1px solid var(--color-rule); }
 .stats li:last-child { border-right: 0; }
-.stats strong { display: block; font: 700 clamp(1.7rem, 2.8vw, 2.3rem)/1.15 var(--font-body); letter-spacing: -0.01em; color: var(--color-ink); font-variant-numeric: lining-nums tabular-nums; }
-.stats span { font-size: var(--text-sm); color: var(--color-muted); }
+.stats strong { display: block; font: 700 clamp(1.9rem, 3.2vw, 2.7rem)/1.15 var(--font-body); letter-spacing: -0.015em; color: var(--color-ink); font-variant-numeric: lining-nums tabular-nums; }
+/* Captions only: the count-up numbers are spans too, inside <strong>, and must keep its size and colour */
+.stats li > span { display: block; margin-top: var(--space-2xs); font-size: var(--text-md); line-height: 1.4; text-wrap: balance; color: var(--color-muted); }
 
 /* ---------- Sections ---------- */
 .section { padding: var(--section-gap) 0; }
@@ -563,7 +564,7 @@ blockquote cite { display: block; margin-top: var(--space-xs); font: normal 400 
   .hero-ctas .btn { width: 100%; }
   .stats { padding: var(--space-md) var(--space-xs); }
   .stats li { padding: var(--space-2xs) var(--space-xs); }
-  .stats span { font-size: var(--text-xs); }
+  .stats li > span { font-size: var(--text-sm); }
   .course-grid, .steps, .achievers, .resources, .videos, .modes, .about-badges { grid-template-columns: minmax(0, 1fr); }
   .batches { grid-template-columns: minmax(0, 1fr); }
   .batches div { border-right: 0; border-bottom: 1px solid color-mix(in oklab, var(--color-accent) 22%, transparent); }
