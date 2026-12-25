@@ -19,7 +19,6 @@
     $("wait-back").hidden = false;
   }
   const question = q => ({ q: q.body, o: q.options, a: null, s: "", kind: q.kind, section: q.section });
-  const numbered = qs => qs.some(q => q.section);   // printed papers number their options (1) to (4)
   const marking = t => ({ correct: t.mark_correct, wrong: t.mark_wrong });
 
   function facts(t) {
@@ -98,7 +97,7 @@
   function showResult(r) {
     const n = r.correct + r.wrong + r.skipped, qs = r.questions || Array(n).fill({ body: "", options: [], section: "" });
     $("v-wait").hidden = true;
-    window.RPAQuiz({ title: r.title, minutes: 1, marking: marking(r), numbered: numbered(qs), questions: qs.map(question) }, {
+    window.RPAQuiz({ title: r.title, minutes: 1, marking: marking(r), questions: qs.map(question) }, {
       result: r, onResult: after,
       state: { phase: "result", answers: Array(n).fill(null), marked: Array(n).fill(false), cur: 0, start: 0, end: r.seconds * 1000 },
       save() {}, submit() {},
@@ -133,7 +132,7 @@
     // use the spare copy only if nothing newer was saved since, for example from another device
     if (kept && kept.over === sent && Array.isArray(kept.list) && kept.list.length === n) answers = kept.list;
     const marked = store.get("rpa-marked-" + a.attempt_id);
-    window.RPAQuiz({ title: a.title, minutes: a.minutes, marking: marking(a), numbered: numbered(a.questions), questions: a.questions.map(question) }, {
+    window.RPAQuiz({ title: a.title, minutes: a.minutes, marking: marking(a), questions: a.questions.map(question) }, {
       onResult: after,
       state: {
         phase: "test", answers, marked: Array.isArray(marked) && marked.length === n ? marked : Array(n).fill(false), cur: Math.max(0, answers.indexOf(null)),
@@ -207,7 +206,7 @@
     };
     const go = start => {
       $("v-intro").hidden = true;
-      window.RPAQuiz({ title: t.title, minutes: t.minutes, marking: marking(t), numbered: numbered(t.questions), questions: t.questions.map(question) }, {
+      window.RPAQuiz({ title: t.title, minutes: t.minutes, marking: marking(t), questions: t.questions.map(question) }, {
         onResult: after, state: start,
         save(answers, S) { store.set(KEY, { answers, marked: S.marked, start: S.start }); },
         async submit(answers) { store.drop(KEY); return mark(answers.slice(), Math.min(t.minutes * 60, Math.round((Date.now() - start.start) / 1000))); },

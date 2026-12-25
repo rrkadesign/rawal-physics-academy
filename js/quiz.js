@@ -15,7 +15,7 @@ window.RPAQuiz = function (T, server) {
   const LIMIT = T.minutes * 60 * 1000;
   const MARK = T.marking || { correct: 4, wrong: -1 };
   const KEY = "rpa-quiz-" + testId;
-  const L = T.numbered ? "1234" : "ABCD";   // printed papers number their options (1) to (4)
+  const L = "ABCD";
   const $ = id => document.getElementById(id);
   const SECTIONS = [...new Set(Q.map(q => q.section || ""))];
   const many = SECTIONS.length > 1;
