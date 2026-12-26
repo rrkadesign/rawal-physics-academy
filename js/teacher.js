@@ -224,30 +224,54 @@
     catch (x) { if (!needLogin(x)) $("series-error").textContent = x.message; }
   });
 
-  /* ---- load a test file: questions first, then the solution pages one by one ---- */
+  /* ---- load test files: questions first, then the solution pages one by one ---- */
+  const byName = (a, b) => a.localeCompare(b, "en", { numeric: true });
+  const seriesOf = p => data.series.find(x => x.name.toLowerCase().startsWith((p.series || "-").toLowerCase()));
+  async function steady(name, args) {   // the same call again if the internet drops for a moment
+    for (let go = 1; ; go++) {
+      try { return await rpc(name, args); }
+      catch (x) { if (!x.offline || go === 5) throw x; await new Promise(ok => setTimeout(ok, 3000)); }
+    }
+  }
+  async function loadFile(f, say) {
+    say("Reading the file…");
+    let p;
+    try { p = JSON.parse(await f.text()); } catch (x) { throw new Error("This is not a test file."); }
+    const sheets = p.pages || []; delete p.pages;
+    say("Loading the questions…");
+    const id = await steady("teacher_import_test", { p });
+    for (let i = 0; i < sheets.length; i++) {
+      say(`Loading solution page ${i + 1} of ${sheets.length}…`);
+      await steady("teacher_add_solution_page", { p_test: id, p_n: i + 1, p_image: sheets[i] });
+    }
+    return { id, p, pages: sheets.length };
+  }
   $("file-pick").addEventListener("change", async e => {
-    const f = e.target.files[0], say = m => { $("file-state").textContent = m; };
-    if (!f) return;
+    const files = [...e.target.files].sort((a, b) => byName(a.name, b.name)), say = m => { $("file-state").textContent = m; };
+    if (!files.length) return;
     e.target.disabled = true; $("file-error").textContent = "";
-    try {
-      say("Reading the file…");
-      let p;
-      try { p = JSON.parse(await f.text()); } catch (x) { throw new Error("This is not a test file."); }
-      const sheets = p.pages || []; delete p.pages;
-      say("Loading the questions…");
-      const id = await rpc("teacher_import_test", { p });
-      for (let i = 0; i < sheets.length; i++) {
-        say(`Loading solution page ${i + 1} of ${sheets.length}…`);
-        for (let go = 1; ; go++) {
-          try { await rpc("teacher_add_solution_page", { p_test: id, p_n: i + 1, p_image: sheets[i] }); break; }
-          catch (x) { if (!x.offline || go === 5) throw x; await new Promise(ok => setTimeout(ok, 3000)); }
-        }
+    const done = [], failed = [], settled = new Set(data.tests.filter(t => t.series_id).map(t => t.id));   // already set up: leave their timings alone
+    for (const [i, f] of files.entries()) {
+      const many = files.length > 1 ? `Test ${i + 1} of ${files.length}, ${f.name.replace(/ \(for website\)|\.json$/g, "")}. ` : "";
+      try {
+        const one = await loadFile(f, m => say(many + m));
+        done.push(one);
+        const s = seriesOf(one.p);
+        if (files.length > 1 && s && !settled.has(one.id)) await steady("teacher_schedule_test", { p_test: one.id, p_series: s.id, p_class: null, p_opens: null, p_closes: null, p_after_close: false });
+      } catch (x) {
+        if (needLogin(x)) return;
+        failed.push(files.length > 1 ? `${f.name}: ${x.message}` : x.message);
       }
+    }
+    try {
       await load();
-      say(`${p.title} is loaded: ${p.questions.length} questions and ${sheets.length} solution pages. Students can't see it yet. Its box is above, under Tests and marks.`);
-      const t = data.tests.find(x => x.id === id), s = data.series.find(x => x.name.toLowerCase().startsWith((p.series || "-").toLowerCase()));
-      timings({ ...t, series_guess: s && s.id });
-    } catch (x) { if (!needLogin(x)) { say(""); $("file-error").textContent = x.message; } }
+      if (files.length === 1 && done.length) {
+        const { id, p, pages } = done[0];
+        say(`${p.title} is loaded: ${p.questions.length} questions and ${pages} solution pages. Students can't see it yet. Its box is above, under Tests and marks.`);
+        timings({ ...data.tests.find(x => x.id === id), series_guess: (seriesOf(p) || {}).id });
+      } else say(files.length > 1 ? `${done.length} of ${files.length} tests are loaded and placed in their series. Students can't see any of them yet. Press Timings and students on a test when you are ready to use it.` : "");
+    } catch (x) { if (!needLogin(x)) failed.push(x.message); }
+    $("file-error").textContent = failed.join(" ");
     e.target.value = ""; e.target.disabled = false;
   });
 
@@ -302,7 +326,8 @@
       el("span", {}, el("strong", { textContent: p.name }), ` Class ${p.class_level}`),
       button("Create login", "btn-outline", async () => { await create(p); await load(); }, "Create login for " + p.name))));
     pending = d.pending;
-    $("results").replaceChildren(...d.tests.map(t => resultBlock(t, d)));
+    const inOrder = [...d.tests].sort((a, b) => byName(group(a, d) + " " + a.title, group(b, d) + " " + b.title));
+    $("results").replaceChildren(...inOrder.map(t => resultBlock(t, d)));
     $("series").replaceChildren(...d.series.map(s => seriesRow(s, d)));
     const chosen = $("many-series").value;
     $("many-series").replaceChildren(el("option", { value: "", textContent: "None" }), ...d.series.map(s => el("option", { value: s.id, textContent: s.name })));

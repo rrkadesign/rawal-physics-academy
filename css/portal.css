@@ -129,3 +129,18 @@
 .quiz-page a[href^="tel:"] { white-space: nowrap; }
 
 @media (max-width: 400px) { .brand-text strong { font-size: 1rem; } }
+
+/* matrices and determinants in test papers */
+.mx { display: inline-table; border-collapse: collapse; vertical-align: middle; }
+.mx > span { display: table-row; }
+.mx > span > span { display: table-cell; padding: 0.05em 0.4em; text-align: center; white-space: nowrap; }
+.mxw { display: inline-block; position: relative; vertical-align: middle; padding: 0 0.3em; margin: 0.15em 0.1em; }
+.mxw::before, .mxw::after { content: ""; position: absolute; top: 0; bottom: 0; width: 0.3em; border: 0 solid currentColor; }
+.mxw::before { left: 0; }
+.mxw::after { right: 0; }
+.mxw.brk::before { border-width: 1.5px 0 1.5px 1.5px; }
+.mxw.brk::after { border-width: 1.5px 1.5px 1.5px 0; }
+.mxw.par::before { border-left-width: 1.5px; border-radius: 100% 0 0 100% / 50% 0 0 50%; }
+.mxw.par::after { border-right-width: 1.5px; border-radius: 0 100% 100% 0 / 0 50% 50% 0; }
+.mxw.bar::before { border-left-width: 1.5px; }
+.mxw.bar::after { border-right-width: 1.5px; }

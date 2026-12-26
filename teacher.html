@@ -79,9 +79,9 @@
       <div id="results" class="p-stack"></div>
       <section class="p-panel">
         <div class="p-form p-file">
-          <label for="file-pick">Load a new test</label>
-          <p class="muted" id="file-help">Choose the test file made for this website. It stays hidden until you press Show to students.</p>
-          <input id="file-pick" type="file" accept=".json,application/json" aria-describedby="file-help" />
+          <label for="file-pick">Load new tests</label>
+          <p class="muted" id="file-help">Choose one or more test files made for this website. Hold Ctrl to pick several, or press Ctrl and A for a whole folder. They stay hidden until you press Show to students.</p>
+          <input id="file-pick" type="file" accept=".json,application/json" multiple aria-describedby="file-help" />
           <p id="file-state" class="p-note" role="status"></p>
           <p class="p-error" id="file-error" role="alert"></p>
         </div>
