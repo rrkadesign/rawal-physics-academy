@@ -1,6 +1,6 @@
 /* Shows the pages of one assignment or its solutions, for reading only */
 (function () {
-  const { $, el, rpc, file, signedIn, needLogin } = window.RPA;
+  const { $, el, rpc, file, signedIn, needLogin, lectureName, chapterName } = window.RPA;
   $("year").textContent = new Date().getFullYear();
   if (!signedIn()) return location.replace("students.html");
 
@@ -48,11 +48,11 @@
   rpc("open_lecture", { p_id: id }).then(l => {
     const teacher = l.role === "teacher", count = kind === "s" ? l.solution_pages : l.assignment_pages;
     if (teacher) { $("n-back").href = "teacher.html"; }
-    const what = kind === "s" ? "Solutions" : "Assignment";
-    document.title = `${what}: ${l.title} | Rawal Physics Academy`;
-    $("n-title").textContent = l.title;
-    if (!count) { $("n-sub").textContent = ""; $("n-error").textContent = what + (kind === "s" ? " are not shown yet." : " is not available."); return; }
-    $("n-sub").textContent = `${what}, Class ${l.class_level}. ${count} ${count === 1 ? "page" : "pages"}.`;
+    const what = kind === "s" ? "Solutions" : "Notes and assignment", name = lectureName(l.title);
+    document.title = `${what}: ${name} | Rawal Physics Academy`;
+    $("n-title").textContent = name;
+    if (!count) { $("n-sub").textContent = ""; $("n-error").textContent = what + " are not shown yet."; return; }
+    $("n-sub").textContent = `${what}, Class ${l.class_level}, ${chapterName(l.title)}. ${count} ${count === 1 ? "page" : "pages"}.`;
     const watch = new IntersectionObserver(list => list.forEach(x => {
       if (!x.isIntersecting) return;
       watch.unobserve(x.target);

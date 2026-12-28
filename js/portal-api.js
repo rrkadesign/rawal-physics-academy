@@ -90,5 +90,18 @@ window.RPA = (function () {
   const minus = n => String(n).replace("-", "\u2212");
   const needLogin = e => { if (e.status === 401 || e.code === "28000") { forget(); location.replace("students.html"); return true; } return false; };
 
-  return { login, logout, rpc, manage, file, signedIn:() => !!read(), forget, $, el, when, mins, minus, needLogin };
+  /* a lecture's title is "Chapter / Lecture name"; group them by chapter, in chapter and lecture order */
+  const lectureName = title => title.split(" / ").pop();
+  const chapterName = title => (title.includes(" / ") ? title.split(" / ")[0] : "Other lectures");
+  function chapters(list) {
+    const order = (a, b) => a.localeCompare(b, "en", { numeric: true }), map = new Map();
+    [...list].sort((a, b) => order(a.title, b.title)).forEach(l => {
+      const c = chapterName(l.title);
+      if (!map.has(c)) map.set(c, []);
+      map.get(c).push(l);
+    });
+    return [...map].sort((a, b) => order(a[0], b[0]));
+  }
+
+  return { login, logout, rpc, manage, file, lectureName, chapterName, chapters, signedIn: () => !!read(), forget, $, el, when, mins, minus, needLogin };
 })();

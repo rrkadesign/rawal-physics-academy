@@ -79,6 +79,13 @@
 .p-list .p-note-row { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: var(--space-sm); }
 .p-note-row .p-tools { margin: 0; }
 .p-links { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.p-chapter { border-top: 1px solid var(--color-rule); padding: var(--space-sm) 0; }
+.p-chapter > summary { cursor: pointer; font-weight: 600; color: var(--color-ink); min-height: 28px; }
+.p-chapter > summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.p-chapter > .p-tools { margin: var(--space-sm) 0 0; }
+.p-chapter .p-tests { margin-top: var(--space-sm); }
+#notes > li > .p-chapter { background: var(--color-paper-3); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-md) var(--space-lg); }
+#notes .p-test { box-shadow: none; border-top: 1px solid var(--color-rule); border-radius: 0; padding: var(--space-md) 0 0; }
 .sol-page.n-page { height: auto; aspect-ratio: auto; display: block; }
 
 .result-card:has(> [hidden]) { grid-template-columns: minmax(0, 1fr); }

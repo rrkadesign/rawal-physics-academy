@@ -77,20 +77,30 @@
 
       <h2>Class assignments</h2>
       <section class="p-panel">
-        <p class="muted">For each lecture, upload the assignment and, if ready, its solutions as two PDF files. Students of that class can read the pages in their login, but get no file to download.</p>
-        <form id="note-form" method="post" class="p-form p-short">
-          <label for="note-class">Class</label>
-          <select id="note-class"><option value="11">11</option><option value="12">12</option></select>
-          <label for="note-title">Name of the lecture</label>
-          <input id="note-title" type="text" maxlength="100" autocomplete="off" placeholder="Lecture 1: Units and Dimensions" required />
-          <label for="note-a">Assignment (PDF)</label>
-          <input id="note-a" type="file" accept=".pdf,application/pdf" required />
-          <label for="note-s">Solutions (PDF, can be added later)</label>
-          <input id="note-s" type="file" accept=".pdf,application/pdf" />
-          <p id="note-state" class="p-note" role="status"></p>
-          <p class="p-error" id="note-error" role="alert"></p>
-          <button class="btn btn-accent" id="note-btn" type="submit">Upload</button>
-        </form>
+        <p class="muted">Students of a class can read its notes and solutions in their login, but get no file to download.</p>
+        <div class="p-form p-file">
+          <label for="note-folder">Upload a whole folder</label>
+          <p class="muted" id="folder-help">Choose your folder that holds Class 11 and Class 12 (or one of those two). For every lecture it takes only the Notes (Print) and Solutions (Print) PDFs. They arrive hidden from students. Lectures already uploaded are left as they are.</p>
+          <input id="note-folder" type="file" webkitdirectory aria-describedby="folder-help" />
+        </div>
+        <p id="note-state" class="p-note" role="status"></p>
+        <p class="p-error" id="note-error" role="alert"></p>
+        <details>
+          <summary>Upload one lecture</summary>
+          <form id="note-form" method="post" class="p-form p-short">
+            <label for="note-class">Class</label>
+            <select id="note-class"><option value="11">11</option><option value="12">12</option></select>
+            <label for="note-chapter">Chapter</label>
+            <input id="note-chapter" type="text" maxlength="40" autocomplete="off" placeholder="Unit 1 Basic Maths" />
+            <label for="note-title">Name of the lecture</label>
+            <input id="note-title" type="text" maxlength="60" autocomplete="off" placeholder="Basic Maths Lecture 1" required />
+            <label for="note-a">Notes and assignment (PDF)</label>
+            <input id="note-a" type="file" accept=".pdf,application/pdf" required />
+            <label for="note-s">Solutions (PDF, can be added later)</label>
+            <input id="note-s" type="file" accept=".pdf,application/pdf" />
+            <button class="btn btn-accent" id="note-btn" type="submit">Upload</button>
+          </form>
+        </details>
       </section>
       <p id="note-list-state" class="p-note" role="status"></p>
       <p class="p-error" id="note-list-error" role="alert"></p>

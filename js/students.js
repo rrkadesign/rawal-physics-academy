@@ -1,6 +1,6 @@
 /* Student login and "My tests" */
 (function () {
-  const { $, el, rpc, login, logout, signedIn, forget, when, minus } = window.RPA;
+  const { $, el, rpc, login, logout, signedIn, forget, when, minus, lectureName, chapters } = window.RPA;
   const show = id => ["v-wait", "v-login", "v-home"].forEach(v => { $(v).hidden = v !== id; });
 
   function card(t) {
@@ -26,15 +26,20 @@
 
   /* ---- class assignments ---- */
   function lecture(l) {
-    const open = (kind, text, cls) => el("a", { className: "btn " + cls, href: `notes.html?id=${l.id}&kind=${kind}`, textContent: text, ariaLabel: `${text}: ${l.title}` });
+    const name = lectureName(l.title);
+    const open = (kind, text, cls) => el("a", { className: "btn " + cls, href: `notes.html?id=${l.id}&kind=${kind}`, textContent: text, ariaLabel: `${text}: ${name}` });
     return el("li", { className: "p-test" },
       el("div", { className: "p-test-main" },
-        el("h2", { textContent: l.title }),
-        el("p", { className: "muted", textContent: "Added " + when(l.created_at) }),
+        el("h2", { textContent: name }),
         l.solution_pages ? null : el("p", { className: "muted", textContent: "Solutions are not shown yet." })),
       el("div", { className: "p-links" },
-        open("a", "Open assignment", "btn-accent"),
+        open("a", "Open notes and assignment", "btn-accent"),
         l.solution_pages ? open("s", "Open solutions", "btn-outline") : null));
+  }
+  function chapterBox([name, list], _, all) {
+    return el("li", {}, el("details", { className: "p-chapter", open: all.length === 1 },
+      el("summary", { textContent: `${name}: ${list.length} ${list.length === 1 ? "lecture" : "lectures"}` }),
+      el("ul", { className: "p-tests" }, ...list.map(lecture))));
   }
   function tab(name) {
     ["tests", "notes"].forEach(n => {
@@ -47,7 +52,7 @@
     $("notes-error").textContent = "";
     try {
       const list = await rpc("my_lectures");
-      $("notes").replaceChildren(...list.map(lecture));
+      $("notes").replaceChildren(...chapters(list).map(chapterBox));
       $("no-notes").hidden = list.length > 0;
     } catch (e) { $("notes-error").textContent = e.message; }
   }
