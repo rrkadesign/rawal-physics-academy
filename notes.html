@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" style="--bar-h: 0px">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.instagram.com https://www.google.com https://maps.google.com; connect-src 'self' https://gacduoafufeebyamnmzv.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Class Assignment | Rawal Physics Academy</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0c1b33" />
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="assets/logo-64.png" sizes="64x64" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/quiz.css" />
+  <link rel="stylesheet" href="css/portal.css" />
+</head>
+<body class="quiz-page">
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand" aria-label="Rawal Physics Academy home">
+        <img class="brand-mark" src="assets/logo-192.png" alt="" width="48" height="48" />
+        <span class="brand-text">
+          <strong>Rawal Physics Academy</strong>
+          <small>Class assignments</small>
+        </span>
+      </a>
+      <a href="students.html#assignments" class="btn btn-sm btn-ghost back-link" id="n-back">Back</a>
+    </div>
+  </header>
+
+  <main class="quiz-main">
+    <div class="container p-home">
+      <h1 id="n-title">Loading…</h1>
+      <p class="muted" id="n-sub"></p>
+      <p class="p-error" id="n-error" role="alert"></p>
+      <div class="sol-pages no-copy" id="n-pages"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer quiz-footer">
+    <div class="container">© <span id="year"></span> Rawal Physics Academy, Kurukshetra. <a href="tel:+919034375324">+91 90343 75324</a></div>
+  </footer>
+
+  <script src="js/portal-api.js"></script>
+  <script src="js/notes.js"></script>
+</body>
+</html>

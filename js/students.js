@@ -24,6 +24,36 @@
       closed ? null : link);
   }
 
+  /* ---- class assignments ---- */
+  function lecture(l) {
+    const open = (kind, text, cls) => el("a", { className: "btn " + cls, href: `notes.html?id=${l.id}&kind=${kind}`, textContent: text, ariaLabel: `${text}: ${l.title}` });
+    return el("li", { className: "p-test" },
+      el("div", { className: "p-test-main" },
+        el("h2", { textContent: l.title }),
+        el("p", { className: "muted", textContent: "Added " + when(l.created_at) }),
+        l.solution_pages ? null : el("p", { className: "muted", textContent: "Solutions are not shown yet." })),
+      el("div", { className: "p-links" },
+        open("a", "Open assignment", "btn-accent"),
+        l.solution_pages ? open("s", "Open solutions", "btn-outline") : null));
+  }
+  function tab(name) {
+    ["tests", "notes"].forEach(n => {
+      $("pane-" + n).hidden = n !== name;
+      if (n === name) $("tab-" + n).setAttribute("aria-current", "true"); else $("tab-" + n).removeAttribute("aria-current");
+    });
+    history.replaceState(null, "", name === "notes" ? "#assignments" : location.pathname);
+  }
+  async function notes() {
+    $("notes-error").textContent = "";
+    try {
+      const list = await rpc("my_lectures");
+      $("notes").replaceChildren(...list.map(lecture));
+      $("no-notes").hidden = list.length > 0;
+    } catch (e) { $("notes-error").textContent = e.message; }
+  }
+  $("tab-tests").addEventListener("click", () => tab("tests"));
+  $("tab-notes").addEventListener("click", () => { tab("notes"); notes(); });
+
   async function home() {
     show("v-wait");
     let me;
@@ -39,6 +69,8 @@
     const order = { running: 0, new: 1, soon: 2, done: 3, missed: 4 };
     $("tests").replaceChildren(...me.tests.sort((a, b) => order[a.status] - order[b.status]).map(card));
     $("no-tests").hidden = me.tests.length > 0;
+    tab(location.hash === "#assignments" ? "notes" : "tests");
+    await notes();
     show("v-home");
   }
 

@@ -63,6 +63,21 @@ window.RPA = (function () {
   const rpc = async (name, args) => post("/rest/v1/rpc/" + name, args, await token());
   const manage = async body => post("/functions/v1/manage-students", body, body.action === "setup" ? null : await token());
 
+  /* page pictures of class assignments: the database checks who may read or change each one */
+  async function file(method, path, body, type) {
+    const headers = { apikey: KEY, Authorization: "Bearer " + await token() };
+    if (type) headers["Content-Type"] = type;
+    if (method === "POST") headers["x-upsert"] = "true";
+    let res;
+    try { res = await fetch(BASE + "/storage/v1/object/" + path, { method, headers, body, cache: "no-store" }); }
+    catch (e) { throw Object.assign(new Error("No internet connection. Please check and try again."), { offline: true }); }
+    if (!res.ok) {
+      const down = res.status >= 500 || res.status === 429;
+      throw Object.assign(new Error(down ? "The server is busy. Please try again in a minute." : "This page is not available."), { status: res.status, offline: down });
+    }
+    return res;
+  }
+
   /* small page helpers */
   const $ = id => document.getElementById(id);
   function el(tag, props, ...kids) {
@@ -75,5 +90,5 @@ window.RPA = (function () {
   const minus = n => String(n).replace("-", "\u2212");
   const needLogin = e => { if (e.status === 401 || e.code === "28000") { forget(); location.replace("students.html"); return true; } return false; };
 
-  return { login, logout, rpc, manage, signedIn: () => !!read(), forget, $, el, when, mins, minus, needLogin };
+  return { login, logout, rpc, manage, file, signedIn:() => !!read(), forget, $, el, when, mins, minus, needLogin };
 })();

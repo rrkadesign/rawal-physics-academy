@@ -75,6 +75,27 @@
         <ul class="p-list" id="pending"></ul>
       </section>
 
+      <h2>Class assignments</h2>
+      <section class="p-panel">
+        <p class="muted">For each lecture, upload the assignment and, if ready, its solutions as two PDF files. Students of that class can read the pages in their login, but get no file to download.</p>
+        <form id="note-form" method="post" class="p-form p-short">
+          <label for="note-class">Class</label>
+          <select id="note-class"><option value="11">11</option><option value="12">12</option></select>
+          <label for="note-title">Name of the lecture</label>
+          <input id="note-title" type="text" maxlength="100" autocomplete="off" placeholder="Lecture 1: Units and Dimensions" required />
+          <label for="note-a">Assignment (PDF)</label>
+          <input id="note-a" type="file" accept=".pdf,application/pdf" required />
+          <label for="note-s">Solutions (PDF, can be added later)</label>
+          <input id="note-s" type="file" accept=".pdf,application/pdf" />
+          <p id="note-state" class="p-note" role="status"></p>
+          <p class="p-error" id="note-error" role="alert"></p>
+          <button class="btn btn-accent" id="note-btn" type="submit">Upload</button>
+        </form>
+      </section>
+      <p id="note-list-state" class="p-note" role="status"></p>
+      <p class="p-error" id="note-list-error" role="alert"></p>
+      <div id="note-lists" class="p-stack p-gap"></div>
+
       <h2>Tests and marks</h2>
       <div id="results" class="p-stack"></div>
       <section class="p-panel">
@@ -198,5 +219,6 @@
 
   <script src="js/portal-api.js"></script>
   <script src="js/teacher.js"></script>
+  <script src="js/teacher-notes.js"></script>
 </body>
 </html>

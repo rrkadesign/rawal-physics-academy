@@ -73,6 +73,14 @@
 .p-pick { list-style: none; margin: 0; padding: 0; }
 .p-pick .p-check { min-height: 40px; }
 
+/* class assignments */
+.p-gap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); margin-top: var(--space-md); }
+.p-gap .p-panel { margin-top: 0; }
+.p-list .p-note-row { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: var(--space-sm); }
+.p-note-row .p-tools { margin: 0; }
+.p-links { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.sol-page.n-page { height: auto; aspect-ratio: auto; display: block; }
+
 .result-card:has(> [hidden]) { grid-template-columns: minmax(0, 1fr); }
 
 @media (hover: none) { .q-keys { display: none; } }
@@ -118,6 +126,7 @@
 @media (max-width: 700px) {
   .p-test { flex-wrap: wrap; gap: var(--space-md); padding: var(--space-md); }
   .p-test .btn { width: 100%; }
+  .p-links { width: 100%; }
   .p-panel { padding: var(--space-md); }
   .p-panel-head { flex-wrap: wrap; }
   .p-list li { flex-wrap: wrap; gap: var(--space-xs); }

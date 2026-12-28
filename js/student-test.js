@@ -5,7 +5,7 @@
   const { $, el, rpc, signedIn, needLogin, when, mins, minus } = window.RPA;
   const args = new URLSearchParams(location.search);
   const testId = args.get("test"), attemptId = args.get("attempt"), previewId = args.get("preview");
-  const state = msg => { $("save-state").textContent = msg; };
+  const state = msg => { $("save-state").textContent = msg; const j = $("jee-save"); if (j) j.textContent = msg; };
   const pause = ms => new Promise(r => setTimeout(r, ms));
   const store = {   // a spare copy in this browser, in case the internet is down when the page closes
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
@@ -105,7 +105,7 @@
   }
 
   /* ---- a running test ---- */
-  function run(a) {
+  function run(a, student) {
     const spare = "rpa-unsent-" + a.attempt_id;
     let latest = null, busy = false, saved = JSON.stringify(a.answers);
     const keep = list => store.set(spare, { over: saved, list });
@@ -132,14 +132,17 @@
     // use the spare copy only if nothing newer was saved since, for example from another device
     if (kept && kept.over === sent && Array.isArray(kept.list) && kept.list.length === n) answers = kept.list;
     const marked = store.get("rpa-marked-" + a.attempt_id);
-    window.RPAQuiz({ title: a.title, minutes: a.minutes, marking: marking(a), questions: a.questions.map(question) }, {
+    const screen = {
       onResult: after,
+      done: showResult,
       state: {
+        visited: store.get("rpa-visited-" + a.attempt_id),
         phase: "test", answers, marked: Array.isArray(marked) && marked.length === n ? marked : Array(n).fill(false), cur: Math.max(0, answers.indexOf(null)),
         start: Date.now() - (a.minutes * 60 - a.seconds_left) * 1000, end: null,
       },
       save(list, S) {
         store.set("rpa-marked-" + a.attempt_id, S.marked);
+        if (S.visited) store.set("rpa-visited-" + a.attempt_id, S.visited);
         const now = JSON.stringify(list);
         if (now === sent) return;
         sent = now; latest = JSON.parse(now); keep(latest); state("Saving…"); push();
@@ -153,7 +156,7 @@
           state("Submitting…");
           try {
             const r = await rpc("submit_test", { p_attempt: a.attempt_id, p_answers: final });
-            store.drop(spare); store.drop("rpa-marked-" + a.attempt_id); state("");
+            store.drop(spare); store.drop("rpa-marked-" + a.attempt_id); store.drop("rpa-visited-" + a.attempt_id); state("");
             history.replaceState(null, "", "student-test.html?attempt=" + a.attempt_id);
             return r;
           } catch (e) {
@@ -164,7 +167,15 @@
           }
         }
       },
-    });
+    };
+    show({ title: a.title, minutes: a.minutes, mark_correct: a.mark_correct, mark_wrong: a.mark_wrong, questions: a.questions }, student, screen);
+  }
+
+  // JEE tests get the computer-test screen; everything else keeps the usual one
+  function show(t, student, screen) {
+    const questions = t.questions.map(question);
+    if (window.RPAJee.is(t.title, t.questions)) window.RPAJee.run({ title: t.title, minutes: t.minutes, correct: t.mark_correct, wrong: t.mark_wrong, student, questions }, screen);
+    else window.RPAQuiz({ title: t.title, minutes: t.minutes, marking: marking(t), questions }, screen);
   }
 
   async function intro() {
@@ -174,12 +185,19 @@
     if (t.status === "done") return location.replace("student-test.html?attempt=" + t.attempt_id);
     if (t.status === "soon") return fail(`${t.title} opens on ${when(t.opens_at)}.`);
     if (t.status === "missed") return fail(`${t.title} closed on ${when(t.closes_at)}.`);
-    const begin = async () => { const a = await rpc("start_test", { p_test: testId }); $("v-wait").hidden = true; run(a); };
+    const begin = async () => { const a = await rpc("start_test", { p_test: testId }); $("v-wait").hidden = true; run(a, me.name); };
     if (t.status === "running") return begin();
-    facts(t);
     const left = t.closes_at ? Math.floor((new Date(t.closes_at) - Date.now()) / 60000) : Infinity;
-    $("rule-close").hidden = !t.closes_at;
-    if (t.closes_at) $("rule-close").textContent = `This test closes on ${when(t.closes_at)}.` + (left < t.minutes ? ` If you start now, you'll have only ${Math.max(0, left)} minutes.` : "");
+    const closing = t.closes_at ? `This test closes on ${when(t.closes_at)}.` + (left < t.minutes ? ` If you start now, you'll have only ${Math.max(0, left)} minutes.` : "") : "";
+    if (window.RPAJee.is(t.title + " " + (t.series || ""))) {
+      $("v-wait").hidden = true;
+      return window.RPAJee.intro({ title: t.title, minutes: t.minutes, correct: t.mark_correct, wrong: t.mark_wrong, begin, back: "students.html",
+        note: ["You can take this test only once. The clock starts when you press PROCEED and does not stop, even if you close the page.", closing].filter(Boolean).join(" "),
+        links: [["Not now", "back"]] });
+    }
+    facts(t);
+    $("rule-close").hidden = !closing;
+    $("rule-close").textContent = closing;
     $("btn-start").addEventListener("click", async e => {
       e.target.disabled = true; $("start-error").textContent = "";
       try { await begin(); }
@@ -204,20 +222,30 @@
       sections.forEach(s => { s.score = s.correct * t.mark_correct + s.wrong * t.mark_wrong; });
       return { ...t, student: "Teacher's copy", username: "trial", sections, correct: sum("correct"), wrong: sum("wrong"), skipped: sum("skipped"), score: sum("score"), seconds, questions: t.questions.map((q, i) => ({ ...q, picked: answers[i] })) };
     };
-    const go = start => {
+    let start;
+    const go = from => {
+      start = from;
       $("v-intro").hidden = true;
-      window.RPAQuiz({ title: t.title, minutes: t.minutes, marking: marking(t), questions: t.questions.map(question) }, {
-        onResult: after, state: start,
-        save(answers, S) { store.set(KEY, { answers, marked: S.marked, start: S.start }); },
+      show(t, "Teacher's copy", {
+        onResult: after, done: showResult, state: start,
+        save(answers, S) { store.set(KEY, { answers, marked: S.marked, visited: S.visited, start: S.start }); },
         async submit(answers) { store.drop(KEY); return mark(answers.slice(), Math.min(t.minutes * 60, Math.round((Date.now() - start.start) / 1000))); },
       });
     };
-    facts({ ...t, questions: n, has_numbers: t.questions.some(q => q.kind === "number") });
     const kept = store.get(KEY), resume = kept && kept.answers.length === n && Date.now() - kept.start < t.minutes * 60000;
+    const from = () => resume ? { phase: "test", cur: Math.max(0, kept.answers.indexOf(null)), end: null, ...kept }
+      : { phase: "test", answers: blank(), marked: Array(n).fill(false), cur: 0, start: Date.now(), end: null };
+    const read = () => { $("v-intro").hidden = true; showResult(mark(blank(), 0)); ["score-ring", "r-badge", "r-stats", "r-table"].forEach(id => { $(id).hidden = true; }); $("r-headline").textContent = "Questions and answers"; $("r-msg").textContent = "Read each question, its answer and its solution below."; };
+    if (window.RPAJee.is(t.title, t.questions)) {
+      $("v-wait").hidden = true;
+      return window.RPAJee.intro({ title: t.title, minutes: t.minutes, correct: t.mark_correct, wrong: t.mark_wrong, back: "teacher.html",
+        begin: async () => go(from()), note: "This is your trial. It is not saved in the results, and you can repeat it.",
+        links: [["Only read questions and answers", read], ["Teacher page", "back"]] });
+    }
+    facts({ ...t, questions: n, has_numbers: t.questions.some(q => q.kind === "number") });
     if (resume) $("btn-start").textContent = "Continue my trial";
-    $("btn-start").addEventListener("click", () => go(resume ? { phase: "test", cur: Math.max(0, kept.answers.indexOf(null)), end: null, ...kept }
-      : { phase: "test", answers: blank(), marked: Array(n).fill(false), cur: 0, start: Date.now(), end: null }));
-    $("btn-answers").addEventListener("click", () => { $("v-intro").hidden = true; showResult(mark(blank(), 0)); ["score-ring", "r-badge", "r-stats", "r-table"].forEach(id => { $(id).hidden = true; }); $("r-headline").textContent = "Questions and answers"; $("r-msg").textContent = "Read each question, its answer and its solution below."; });
+    $("btn-start").addEventListener("click", () => go(from()));
+    $("btn-answers").addEventListener("click", read);
   }
 
   $("year").textContent = new Date().getFullYear();

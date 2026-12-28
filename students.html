@@ -60,8 +60,19 @@
         </div>
         <button class="btn btn-sm btn-outline" id="btn-logout" type="button">Log out</button>
       </div>
-      <ul class="p-tests" id="tests"></ul>
-      <p class="p-panel muted" id="no-tests" hidden>No tests for your class yet. Rawal Sir will add them here.</p>
+      <div class="sec-tabs">
+        <button class="sec-btn" id="tab-tests" type="button" aria-current="true">Tests</button>
+        <button class="sec-btn" id="tab-notes" type="button">Class assignments</button>
+      </div>
+      <div id="pane-tests">
+        <ul class="p-tests" id="tests"></ul>
+        <p class="p-panel muted" id="no-tests" hidden>No tests for your class yet. Rawal Sir will add them here.</p>
+      </div>
+      <div id="pane-notes" hidden>
+        <ul class="p-tests" id="notes"></ul>
+        <p class="p-panel muted" id="no-notes" hidden>No assignments for your class yet. Rawal Sir will add them after your lectures.</p>
+        <p class="p-error" id="notes-error" role="alert"></p>
+      </div>
     </section>
   </main>
 
